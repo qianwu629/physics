@@ -1,0 +1,65 @@
+name: Physis 3 CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  frontend-ci:
+    name: Frontend CI
+    uses: ./.github/workflows/frontend-ci.yml
+    secrets: inherit
+
+  backend-ci:
+    name: Backend CI
+    uses: ./.github/workflows/backend-ci.yml
+    secrets: inherit
+
+  test-summary:
+    name: Test Summary
+    runs-on: ubuntu-latest
+    needs: [frontend-ci, backend-ci]
+    if: always()
+
+    steps:
+      - name: Check test results
+        run: |
+          echo "Frontend CI: ${{ needs.frontend-ci.result }}"
+          echo "Backend CI: ${{ needs.backend-ci.result }}"
+
+          if [ "${{ needs.frontend-ci.result }}" != "success" ] || [ "${{ needs.backend-ci.result }}" != "success" ]; then
+            echo "::error::One or more CI jobs failed"
+            exit 1
+          fi
+
+          echo "All CI jobs passed successfully!"
+
+  status-check:
+    name: Status Check
+    runs-on: ubuntu-latest
+    needs: [test-summary]
+    if: always()
+
+    steps:
+      - name: Report status
+        run: |
+          if [ "${{ needs.test-summary.result }}" == "success" ]; then
+            echo "✅ All tests passed!"
+            echo "status=success" >> $GITHUB_OUTPUT
+          else
+            echo "❌ Tests failed"
+            echo "status=failure" >> $GITHUB_OUTPUT
+          fi
+        id: status
+
+      - name: Set commit status
+        if: always()
+        uses: Sibz/github-status-action@v1
+        with:
+          auth_token: ${{ secrets.GITHUB_TOKEN }}
+          context: "CI/CD Pipeline"
+          description: "Pipeline ${{ steps.status.outputs.status }}"
+          state: ${{ steps.status.outputs.status }}
+          target_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

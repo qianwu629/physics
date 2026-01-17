@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Three.js 基础测试 - 物体创建</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Consolas', 'Monaco', monospace;
+      background: #0f172a;
+      color: white;
+      overflow: hidden;
+    }
+    #toolbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      z-index: 100;
+    }
+    h1 {
+      font-size: 16px;
+      color: #6366f1;
+      margin-right: 16px;
+    }
+    button {
+      padding: 6px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .btn-create { background: #10b981; color: white; }
+    .btn-delete { background: #ef4444; color: white; }
+    .btn-clear { background: #6b7280; color: white; }
+    .btn-mode { background: #3b82f6; color: white; }
+    .btn-mode.active { background: #f59e0b; }
+    #info {
+      margin-left: auto;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    #canvas-container {
+      position: absolute;
+      top: 60px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+    #log-panel {
+      position: absolute;
+      top: 60px;
+      left: 0;
+      width: 300px;
+      bottom: 0;
+      background: #1e293b;
+      border-right: 1px solid #334155;
+      overflow-y: auto;
+      padding: 12px;
+      font-size: 11px;
+      z-index: 50;
+    }
+    .log-entry {
+      margin-bottom: 4px;
+      padding: 6px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 4px;
+      word-break: break-all;
+    }
+    .log-success { border-left: 3px solid #10b981; }
+    .log-error { border-left: 3px solid #ef4444; }
+    .log-info { border-left: 3px solid #3b82f6; }
+    #hint {
+      position: absolute;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 16px;
+      background: rgba(0,0,0,0.7);
+      border-radius: 20px;
+      font-size: 13px;
+      z-index: 50;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="toolbar">
+    <h1>🧪 Three.js 基础测试</h1>
+    <button class="btn-mode active" id="btnView" onclick="setMode('view')">👀 查看模式</button>
+    <button class="btn-mode" id="btnCreate" onclick="setMode('create')">➕ 创建模式</button>
+    <button class="btn-create" onclick="directCreate()">⚡ 直接创建</button>
+    <button class="btn-delete" onclick="deleteLast()">🗑️ 删除最后</button>
+    <button class="btn-clear" onclick="clearAll()">🧹 清空</button>
+    <div id="info">物体: <span id="objectCount">0</span></div>
+  </div>
+
+  <div id="log-panel"></div>
+
+  <div id="hint">点击 "直接创建" 或切换到 "创建模式" 后点击蓝色平面</div>
+
+  <div id="canvas-container"></div>
+
+  <!-- 使用 CDN 引入 Three.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ========== 状态管理 ==========
+    const state = {
+      objects: [],
+      mode: 'view', // 'view' | 'create'
+      objectIdCounter: 0
+    };
+
+    // ========== 日志系统 ==========
+    const logPanel = document.getElementById('log-panel');
+    function addLog(level, message) {
+      const timestamp = new Date().toLocaleTimeString();
+      const div = document.createElement('div');
+      div.className = `log-entry log-${level}`;
+      div.textContent = `[${timestamp}] ${message}`;
+      logPanel.appendChild(div);
+      logPanel.scrollTop = logPanel.scrollHeight;
+      console.log(`[ThreeJSTest] ${message}`);
+    }
+
+    // ========== Three.js 初始化 ==========
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+
+    const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 1000);
+    camera.position.set(5, 5, 5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: false });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    // ========== 灯光 ==========
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+    directionalLight.position.set(10, 10, 5);
+    scene.add(directionalLight);
+
+    // ========== 网格辅助线 ==========
+    const gridHelper = new THREE.GridHelper(20, 20, 0x8b5cf6, 0x6366f1);
+    scene.add(gridHelper);
+
+    // ========== 点击平面 ==========
+    const clickPlaneGeometry = new THREE.PlaneGeometry(20, 20);
+    const clickPlaneMaterial = new THREE.MeshBasicMaterial({
+      color: 0x6366f1,
+      transparent: true,
+      opacity: 0.3,
+      side: THREE.DoubleSide
+    });
+    const clickPlane = new THREE.Mesh(clickPlaneGeometry, clickPlaneMaterial);
+    clickPlane.rotation.x = -Math.PI / 2;
+    clickPlane.position.y = 0.01;
+    clickPlane.visible = false;
+    scene.add(clickPlane);
+
+    // ========== 地面 ==========
+    const groundGeometry = new THREE.PlaneGeometry(20, 20);
+    const groundMaterial = new THREE.MeshStandardMaterial({
+      color: 0x1f2937,
+      transparent: true,
+      opacity: 0.5
+    });
+    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = 0;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // ========== Raycaster（用于点击检测）==========
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+
+    // ========== 创建物体函数 ==========
+    function createObject(position) {
+      addLog('info', `>>> 开始创建物体，位置: [${position.x.toFixed(2)}, ${position.y.toFixed(2)}, ${position.z.toFixed(2)}]`);
+
+      const geometry = new THREE.SphereGeometry(0.5, 16, 16);
+      const material = new THREE.MeshStandardMaterial({
+        color: 0x3b82f6,
+        metalness: 0.1,
+        roughness: 0.2
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.copy(position);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+
+      scene.add(mesh);
+      state.objects.push(mesh);
+      state.objectIdCounter++;
+
+      document.getElementById('objectCount').textContent = state.objects.length;
+      addLog('success', `✅ 物体创建成功！当前物体数: ${state.objects.length}`);
+    }
+
+    // ========== 直接创建（不依赖点击）==========
+    window.directCreate = function() {
+      addLog('info', '=== 直接创建按钮触发 ===');
+      const x = (Math.random() - 0.5) * 6;
+      const z = (Math.random() - 0.5) * 6;
+      const position = new THREE.Vector3(x, 1, z);
+      createObject(position);
+    };
+
+    // ========== 删除最后一个物体 ==========
+    window.deleteLast = function() {
+      if (state.objects.length === 0) {
+        addLog('info', '没有物体可删除');
+        return;
+      }
+      const lastObj = state.objects.pop();
+      scene.remove(lastObj);
+      lastObj.geometry.dispose();
+      lastObj.material.dispose();
+      document.getElementById('objectCount').textContent = state.objects.length;
+      addLog('info', `删除最后一个物体，剩余: ${state.objects.length}`);
+    };
+
+    // ========== 清空所有物体 ==========
+    window.clearAll = function() {
+      addLog('info', `清空所有物体（当前有 ${state.objects.length} 个）`);
+      state.objects.forEach(obj => {
+        scene.remove(obj);
+        obj.geometry.dispose();
+        obj.material.dispose();
+      });
+      state.objects = [];
+      document.getElementById('objectCount').textContent = 0;
+    };
+
+    // ========== 模式切换 ==========
+    window.setMode = function(mode) {
+      addLog('info', `切换模式: ${state.mode} → ${mode}`);
+      state.mode = mode;
+
+      // 更新按钮状态
+      document.getElementById('btnView').classList.toggle('active', mode === 'view');
+      document.getElementById('btnCreate').classList.toggle('active', mode === 'create');
+
+      // 更新点击平面可见性
+      clickPlane.visible = mode === 'create';
+
+      // 更新提示
+      const hint = document.getElementById('hint');
+      hint.textContent = mode === 'create'
+        ? '➕ 创建模式 - 点击蓝色平面创建物体'
+        : '👀 查看模式 - 点击 "创建模式" 或 "直接创建"';
+    };
+
+    // ========== 点击处理 ==========
+    function onMouseClick(event) {
+      if (state.mode !== 'create') return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObject(clickPlane);
+
+      if (intersects.length > 0) {
+        const point = intersects[0].point;
+        addLog('info', `点击蓝色平面，位置: [${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}]`);
+        const position = new THREE.Vector3(point.x, point.y + 0.5, point.z);
+        createObject(position);
+        setMode('view'); // 创建后自动切换回查看模式
+      }
+    }
+
+    renderer.domElement.addEventListener('click', onMouseClick);
+
+    // ========== 窗口大小调整 ==========
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    // ========== 动画循环 ==========
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // ========== 初始化日志 ==========
+    addLog('success', '✅ Three.js 初始化成功');
+    addLog('info', 'Canvas 尺寸: ' + container.clientWidth + 'x' + container.clientHeight);
+    addLog('info', '相机位置: [5, 5, 5]');
+    addLog('info', '准备就绪，请点击 "直接创建" 或切换到 "创建模式"');
+
+    animate();
+  </script>
+</body>
+</html>

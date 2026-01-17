@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>场景编辑器 - 快速测试</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: #6366f1;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-bottom: 20px;
+    }
+
+    .section {
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #f1f5f9;
+    }
+
+    .check-list {
+      list-style: none;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .check-item:last-child {
+      border-bottom: none;
+    }
+
+    .check-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      font-weight: bold;
+    }
+
+    .check-success {
+      background: #10b981;
+      color: white;
+    }
+
+    .check-warning {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .check-error {
+      background: #ef4444;
+      color: white;
+    }
+
+    .check-label {
+      flex: 1;
+    }
+
+    .code-block {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: #a5b4fc;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    .step {
+      background: #334155;
+      border-left: 4px solid #6366f1;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .step-number {
+      font-weight: bold;
+      color: #6366f1;
+      margin-right: 8px;
+    }
+
+    .log-output {
+      background: #000;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #10b981;
+      min-height: 200px;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .button {
+      background: #6366f1;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .button:hover {
+      background: #4f46e5;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-left: 8px;
+    }
+
+    .status-success {
+      background: #10b981;
+      color: white;
+    }
+
+    .status-warning {
+      background: #f59e0b;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>场景编辑器 - 添加物体功能测试</h1>
+    <p class="subtitle">快速验证场景编辑器的添加物体功能是否正常工作</p>
+
+    <!-- 检查清单 -->
+    <div class="section">
+      <h2 class="section-title">✅ 代码检查清单</h2>
+      <ul class="check-list">
+        <li class="check-item">
+          <div class="check-icon check-success">✓</div>
+          <div class="check-label">
+            useCallback 已导入到 SceneEditor.tsx
+            <span class="status-badge status-success">已修复</span>
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-icon check-success">✓</div>
+          <div class="check-label">useSceneEditor.createObject 正确实现</div>
+        </li>
+        <li class="check-item">
+          <div class="check-icon check-success">✓</div>
+          <div class="check-label">useSceneClick.handleSceneClick 正确实现</div>
+        </li>
+        <li class="check-item">
+          <div class="check-icon check-success">✓</div>
+          <div class="check-label">可点击平面配置正确（opacity: 0.01, depthTest: false）</div>
+        </li>
+        <li class="check-item">
+          <div class="check-icon check-success">✓</div>
+          <div class="check-label">完整调试日志系统</div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 测试步骤 -->
+    <div class="section">
+      <h2 class="section-title">🧪 快速测试步骤</h2>
+
+      <div class="step">
+        <span class="step-number">1.</span>
+        启动前端开发服务器
+      </div>
+      <div class="code-block">cd frontend
+npm run dev</div>
+
+      <div class="step">
+        <span class="step-number">2.</span>
+        打开浏览器
+      </div>
+      <div class="code-block">访问: http://localhost:5173
+按 F12 打开开发者工具
+切换到 Console 标签</div>
+
+      <div class="step">
+        <span class="step-number">3.</span>
+        进入创建模式
+      </div>
+      <div class="code-block">点击工具栏的 "➕ 创建" 按钮
+
+预期日志:
+[SceneEditor] 编辑模式切换为: create</div>
+
+      <div class="step">
+        <span class="step-number">4.</span>
+        点击 3D 视口
+      </div>
+      <div class="code-block">在 3D 视口中央的网格区域点击
+
+预期日志序列:
+[SceneEditor] onClick 触发 {point: {x: ..., y: 0, z: ...}}
+[useSceneClick] 事件触发: {type: "click", enabled: true}
+[useSceneClick] 点击位置: [..., 0, ...]
+[SceneEditor] 创建物体: {type: "sphere", position: [...]}
+[useSceneEditor] 开始创建物体: {objectId: "object_..."}
+[useSceneEditor] 物体已添加到场景，当前总数: 1
+[SceneEditor] 物体创建完成，返回 ID: object_...
+[SceneEditor] sceneData.objects 更新: {count: 1}
+[SceneObjectRenderer] 渲染物体: {id: "object_...", isVisible: true}
+[SceneMonitor] Three.js 场景统计: {sceneDataObjects: 1, match: true}</div>
+
+      <div class="step">
+        <span class="step-number">5.</span>
+        验证视觉效果
+      </div>
+      <div class="code-block">预期结果:
+✅ 3D 视口中出现紫色球体（#6366f1）
+✅ 球体位置接近点击位置
+✅ 球体有蓝色线框包围盒（选中状态）
+✅ 球体显示三条方向箭头（RGB 轴）
+✅ 底部物体列表显示 "⚪ sphere_xxx"
+✅ 工具栏自动切换回 "👆 选择模式"</div>
+    </div>
+
+    <!-- 预期日志输出 -->
+    <div class="section">
+      <h2 class="section-title">📊 完整预期日志输出</h2>
+      <div class="log-output" id="logOutput"></div>
+    </div>
+
+    <!-- 故障排查 -->
+    <div class="section">
+      <h2 class="section-title">🐛 快速故障排查</h2>
+
+      <div class="step">
+        <span class="step-number">问题 A:</span>
+        没有任何日志输出
+      </div>
+      <div class="code-block">解决方法:
+1. 确认工具栏显示 "➕ 创建模式"
+2. 确认点击的是中间的 3D 视口（不是左右面板）
+3. 按 F12 打开控制台，确认 Console 标签已选中</div>
+
+      <div class="step">
+        <span class="step-number">问题 B:</span>
+        日志显示 "事件被忽略"
+      </div>
+      <div class="code-block">日志示例:
+[useSceneClick] 事件被忽略: {enabled: false, hasCallback: true}
+
+解决方法:
+- 重新点击 "➕ 创建" 按钮进入创建模式</div>
+
+      <div class="step">
+        <span class="step-number">问题 C:</span>
+        日志显示 "event.point 为空"
+      </div>
+      <div class="code-block">解决方法:
+- 尝试点击视口中央的网格区域（不是空白天空）
+- 确认 Grid（网格线）可见</div>
+
+      <div class="step">
+        <span class="step-number">问题 D:</span>
+        有创建日志，但无 React 更新日志
+      </div>
+      <div class="code-block">解决方法:
+- 检查浏览器控制台是否有红色错误
+- 刷新页面重试</div>
+
+      <div class="step">
+        <span class="step-number">问题 E:</span>
+        有 React 更新日志，但无 Three.js 渲染日志
+      </div>
+      <div class="code-block">解决方法:
+- 检查新物体的 isVisible 属性（必须为 true）
+- 使用 React DevTools 检查组件树</div>
+
+      <div class="step">
+        <span class="step-number">问题 F:</span>
+        有 Three.js 渲染日志，但视口无物体
+      </div>
+      <div class="code-block">解决方法:
+- 尝试旋转相机（OrbitControls）
+- 检查 [SceneMonitor] 日志中的 meshCount
+- 检查浏览器 WebGL 支持</div>
+    </div>
+
+    <!-- 技术要点 -->
+    <div class="section">
+      <h2 class="section-title">🎓 关键技术要点</h2>
+
+      <div class="step">
+        <span class="step-number">Three.js 射线检测与透明度</span>
+      </div>
+      <div class="code-block">| opacity | 射线检测 | 视觉效果 |
+|---------|---------|----------|
+| 0       | ❌ 不工作 | 完全透明 |
+| 0.01    | ✅ 工作   | 几乎不可见 |
+| 0.1     | ✅ 工作   | 微弱可见   |
+| 1.0     | ✅ 工作   | 完全不透明 |</div>
+
+      <div class="step">
+        <span class="step-number">React Three Fiber 事件</span>
+      </div>
+      <div class="code-block">| 事件 | 触发时机 | 推荐用途 |
+|------|---------|----------|
+| onClick     | 鼠标点击释放 | 主要交互（推荐） |
+| onPointerDown | 指针按下   | 辅助交互      |</div>
+
+      <div class="step">
+        <span class="step-number">事件流程</span>
+      </div>
+      <div class="code-block">用户点击 → onClick/onPointerDown 触发
+    ↓
+useSceneClick 处理事件 → 提取 event.point
+    ↓
+调用 onClick 回调 → createObject(type, position)
+    ↓
+setSceneData 更新 → React 重新渲染
+    ↓
+SceneObjectRenderer 渲染 → Three.js 显示物体</div>
+    </div>
+
+    <!-- 联系支持 -->
+    <div class="section">
+      <h2 class="section-title">📞 需要帮助？</h2>
+      <p style="color: #94a3b8; line-height: 1.6;">
+        如果按照以上步骤操作后仍然遇到问题，请提供完整的控制台日志输出，
+        包括所有 <code style="color: #a5b4fc;">[DEBUG]</code>、<code style="color: #a5b4fc;">[SceneEditor]</code>、
+        <code style="color: #a5b4fc;">[useSceneClick]</code>、<code style="color: #a5b4fc;">[SceneObjectRenderer]</code>、
+        <code style="color: #a5b4fc;">[SceneMonitor]</code> 开头的日志。
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // 预期日志输出
+    const expectedLogs = `[SceneEditor] onClick 触发 {point: {x: 1.23, y: 0, z: 2.34}, object: ...}
+[SceneEditor] onPointerDown 触发 {point: {x: 1.23, y: 0, z: 2.34}}
+[useSceneClick] 事件触发: {type: "click", enabled: true, hasOnClick: true, hasPoint: true, point: {x: 1.23, y: 0, z: 2.34}}
+[useSceneClick] 点击位置: [1.23, 0, 2.34]
+[SceneEditor] 创建物体: {type: "sphere", position: [1.23, 0, 2.34]}
+[useSceneEditor] 开始创建物体: {objectId: "object_1736451234567_abc123", type: "sphere", position: [1.23, 0, 2.34]}
+[useSceneEditor] 物体已添加到场景，当前总数: 1
+[useSceneEditor] 物体创建完成，返回 ID: object_1736451234567_abc123
+[SceneEditor] sceneData.objects 更新: {count: 1, objects: [{id: "object_1736451234567_abc123", name: "sphere_4567ab", type: "sphere", visible: true}]}
+[SceneObjectRenderer] 渲染物体: {id: "object_1736451234567_abc123", name: "sphere_4567ab", type: "sphere", position: [1.23, 0, 2.34], isVisible: true, isSelected: true}
+[SceneMonitor] Three.js 场景统计: {sceneDataObjects: 1, threeJSMeshes: 1-3, match: true}
+[SceneEditor] 物体已创建，ID: object_1736451234567_abc123
+[SceneEditor] 当前物体数量: 1`;
+
+    document.getElementById('logOutput').textContent = expectedLogs;
+  </script>
+</body>
+</html>

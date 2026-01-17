@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__fetch__fetch",
+      "Skill(ralph-wiggum:cancel-ralph)",
+      "Skill(ralph-wiggum:ralph-loop)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "shadcn",
+    "memory"
+  ]
+}

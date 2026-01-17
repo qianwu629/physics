@@ -1,0 +1,9 @@
+claude mcp add sequential-thinking npx @langgpt/sequential-thinking-mcp
+claude mcp add langgraph npx @langchain-ai/langgraph-mcp
+claude mcp add memory-keeper npx @mkreyman/mcp-memory-keeper
+claude mcp add ccmem npx @adestefa/ccmem
+claude mcp add github npx @modelcontextprotocol/server-github
+claude mcp add git npx @modelcontextprotocol/server-git
+claude mcp add duckduckgo npx @modelcontextprotocol/server-duckduckgo
+claude mcp add python npx @pydantic-ai/run-python-mcp
+claude mcp add fetch npx mcp-fetch

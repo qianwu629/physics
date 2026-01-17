@@ -1,0 +1,74 @@
+/**
+ * Slider 组件样式
+ *
+ * 隐藏原生 input[type="range"] 的滑块圆圈
+ * 使用自定义的当前值指示器代替
+ */
+
+/* 隐藏 Webkit 浏览器（Chrome、Safari、Edge）的原生滑块圆圈 */
+.slider-field::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0;
+  height: 0;
+  background: transparent;
+  cursor: pointer;
+  border: none;
+}
+
+/* 隐藏 Firefox 的原生滑块圆圈 */
+.slider-field::-moz-range-thumb {
+  width: 0;
+  height: 0;
+  background: transparent;
+  cursor: pointer;
+  border: none;
+}
+
+/* 隐藏 IE/Edge 的原生滑块圆圈 */
+.slider-field::-ms-thumb {
+  width: 0;
+  height: 0;
+  background: transparent;
+  cursor: pointer;
+  border: none;
+}
+
+/* 确保滑块轨道样式正确 */
+.slider-field::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 0.5rem;
+  cursor: pointer;
+  background: transparent;
+  border-radius: 0.5rem;
+}
+
+.slider-field::-moz-range-track {
+  width: 100%;
+  height: 0.5rem;
+  cursor: pointer;
+  background: transparent;
+  border-radius: 0.5rem;
+}
+
+/* 禁用状态下的滑块样式 */
+.slider-field:disabled::-webkit-slider-thumb {
+  cursor: not-allowed;
+}
+
+.slider-field:disabled::-moz-range-thumb {
+  cursor: not-allowed;
+}
+
+/* 聚焦状态 - 移除浏览器默认的聚焦样式 */
+.slider-field:focus {
+  outline: none;
+}
+
+.slider-field:focus::-webkit-slider-thumb {
+  outline: none;
+}
+
+.slider-field:focus::-moz-range-thumb {
+  outline: none;
+}

@@ -1,0 +1,113 @@
+/**
+ * ObjectToolbar 样式
+ */
+
+.object-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: rgba(var(--color-bg-panel), 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(var(--color-border), 0.1);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.toolbar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toolbar-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgb(var(--color-text-muted));
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.toolbar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.toolbar-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(var(--color-text-base), 0.05);
+  border: 1px solid rgba(var(--color-border), 0.1);
+  border-radius: 6px;
+  color: rgb(var(--color-text-base));
+  opacity: 0.7;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.toolbar-button:hover:not(:disabled) {
+  background: rgba(var(--color-primary), 0.2);
+  border-color: rgba(var(--color-primary), 0.3);
+  color: rgb(var(--color-primary));
+  opacity: 1;
+}
+
+.toolbar-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.toolbar-button.active {
+  background: rgba(var(--color-primary), 0.3);
+  border-color: rgba(var(--color-primary), 0.5);
+  color: rgb(var(--color-primary));
+  box-shadow: 0 0 0 2px rgba(var(--color-primary), 0.2);
+  opacity: 1;
+}
+
+.toolbar-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.toolbar-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.toolbar-text {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.toolbar-hint {
+  padding: 10px 12px;
+  background: rgba(var(--color-primary), 0.1);
+  border: 1px solid rgba(var(--color-primary), 0.2);
+  border-radius: 6px;
+  font-size: 12px;
+  color: rgb(var(--color-primary));
+  text-align: center;
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .object-toolbar {
+    padding: 12px;
+  }
+
+  .toolbar-button {
+    padding: 6px 10px;
+  }
+
+  .toolbar-text {
+    font-size: 11px;
+  }
+
+  .toolbar-icon {
+    font-size: 13px;
+  }
+}

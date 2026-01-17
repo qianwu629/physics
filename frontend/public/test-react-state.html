@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>React 状态测试</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .container {
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+    }
+    .button {
+      padding: 12px 24px;
+      margin: 10px;
+      background: #6366f1;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .button:hover { background: #4f46e5; }
+    .object {
+      width: 50px;
+      height: 50px;
+      margin: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid white;
+      border-radius: 50%;
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+    .status {
+      margin-top: 20px;
+      padding: 10px 20px;
+      border-radius: 6px;
+      background: #1e293b;
+    }
+    .status.pass { border: 2px solid #10b981; }
+    .status.fail { border: 2px solid #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 React 状态测试</h1>
+    <p>这个页面只测试 React 状态更新，不涉及 3D 渲染</p>
+
+    <div>
+      <button class="button" onclick="window.createTestObjects()">▶️ 运行测试</button>
+      <button class="button" onclick="window.clearObjects()" style="background: #ef4444;">🗑️ 清空</button>
+    </div>
+
+    <div id="status" class="status">
+      等待测试...
+    </div>
+
+    <div id="objects"></div>
+  </div>
+
+  <script type="text/babel">
+    const { useState, useCallback } = React;
+
+    function TestApp() {
+      const [objects, setObjects] = useState([]);
+      const [status, setStatus] = useState('等待测试...');
+      const [testPassed, setTestPassed] = useState(null);
+
+      const createObjects = useCallback(() => {
+        console.log('[Test] 开始创建物体...');
+
+        const newObjects = [];
+        const colors = ['#3b82f6', '#ef4444', '#10b981'];
+
+        for (let i = 0; i < 3; i++) {
+          newObjects.push({
+            id: `obj_${Date.now()}_${i}`,
+            color: colors[i],
+            icon: ['⚪', '⬜', '🔷'][i]
+          });
+        }
+
+        console.log('[Test] 创建了 3 个物体:', newObjects);
+        setObjects(newObjects);
+        setStatus('✅ React 状态更新成功！');
+        setTestPassed(true);
+
+        // 验证 DOM 是否更新
+        setTimeout(() => {
+          const domElements = document.querySelectorAll('.object');
+          console.log('[Test] DOM 中渲染的元素数量:', domElements.length);
+
+          if (domElements.length === 3) {
+            setStatus('✅ 测试通过！React 状态和 DOM 渲染都正常');
+            setTestPassed(true);
+          } else {
+            setStatus('❌ 测试失败！DOM 渲染异常');
+            setTestPassed(false);
+          }
+        }, 100);
+      }, []);
+
+      const clearObjects = useCallback(() => {
+        console.log('[Test] 清空物体');
+        setObjects([]);
+        setStatus('等待测试...');
+        setTestPassed(null);
+      }, []);
+
+      window.createTestObjects = createObjects;
+      window.clearObjects = clearObjects;
+
+      return (
+        <div>
+          <div id="objects">
+            {objects.map(obj => (
+              <div key={obj.id} className="object" style={{ background: obj.color }}>
+                {obj.icon}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('objects'));
+    root.render(<TestApp />);
+
+    console.log('%c🧪 React 状态测试已加载', 'color: #6366f1; font-size: 14px;');
+    console.log('%c点击"运行测试"按钮验证 React 状态更新', 'color: #94a3b8;');
+  </script>
+</body>
+</html>

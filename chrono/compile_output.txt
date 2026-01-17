@@ -1,0 +1,7 @@
+用于 x64 的 Microsoft (R) C/C++ 优化编译器 19.50.35721 版
+版权所有(C) Microsoft Corporation。保留所有权利。
+
+hello.cpp
+hello.cpp(1): warning C4819: 该文件包含不能在当前代码页(936)中表示的字符。请将该文件保存为 Unicode 格式以防止数据丢失
+hello.cpp(5): error C2001: 常量中有换行符
+hello.cpp(6): error C2143: 语法错误: 缺少“;”(在“return”的前面)

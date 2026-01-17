@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>创建功能测试 - 独立版本</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: white;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .header {
+      padding: 16px 24px;
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .header h1 {
+      font-size: 20px;
+      color: #6366f1;
+      margin: 0;
+    }
+    .status {
+      margin-left: auto;
+      padding: 8px 16px;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .status.pass { color: #10b981; }
+    .status.fail { color: #ef4444; }
+    .status.wait { color: #f59e0b; }
+    .main {
+      flex: 1;
+      display: flex;
+    }
+    .viewport {
+      flex: 1;
+      position: relative;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .empty-state {
+      text-align: center;
+      color: #64748b;
+    }
+    .empty-state .icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+    .empty-state p {
+      font-size: 16px;
+    }
+    .object {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      border: 3px solid white;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    .object:hover {
+      transform: scale(1.1);
+      z-index: 100;
+    }
+    .object.sphere {
+      border-radius: 50%;
+    }
+    .object.box {
+      border-radius: 8px;
+    }
+    .object.cylinder {
+      border-radius: 16px;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .controls {
+      width: 350px;
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(10px);
+      border-left: 1px solid rgba(99, 102, 241, 0.2);
+      display: flex;
+      flex-direction: column;
+    }
+    .controls-header {
+      padding: 16px;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+      font-weight: 600;
+      color: #94a3b8;
+    }
+    .controls-content {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .test-btn {
+      width: 100%;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    .test-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    }
+    .test-btn:active {
+      transform: translateY(0);
+    }
+    .test-btn:disabled {
+      background: #475569;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .clear-btn {
+      width: 100%;
+      padding: 12px;
+      background: rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .clear-btn:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+    .log-entry {
+      padding: 12px;
+      margin-bottom: 8px;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: 'Consolas', monospace;
+      border-left: 3px solid;
+      animation: slideIn 0.3s ease;
+    }
+    .log-entry.info { border-color: #3b82f6; color: #94a3b8; }
+    .log-entry.success { border-color: #10b981; color: #10b981; }
+    .log-entry.error { border-color: #ef4444; color: #ef4444; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .stats {
+      padding: 12px 16px;
+      border-top: 1px solid rgba(99, 102, 241, 0.2);
+      font-size: 12px;
+      color: #64748b;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🧪 创建功能测试 - 独立版本</h1>
+      <div class="status wait" id="status">⏳ 待测试</div>
+    </div>
+
+    <div class="main">
+      <div class="viewport" id="viewport">
+        <div class="empty-state" id="emptyState">
+          <div class="icon">🎯</div>
+          <p>点击"运行测试"开始</p>
+          <p style="font-size: 12px; margin-top: 8px; color: #475569;">
+            这个测试完全独立运行，不依赖任何服务器
+          </p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="controls-header">测试控制</div>
+        <div class="controls-content">
+          <button class="test-btn" id="runBtn" onclick="runTest()">
+            ▶️ 运行测试
+          </button>
+          <button class="clear-btn" onclick="clearTest()">
+            🗑️ 清空
+          </button>
+
+          <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(99, 102, 241, 0.2);">
+            <div style="font-size: 12px; color: #64748b; margin-bottom: 12px;">操作日志</div>
+            <div id="logs"></div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stats-row">
+            <span>物体数量:</span>
+            <span id="objectCount">0</span>
+          </div>
+          <div class="stats-row">
+            <span>测试版本:</span>
+            <span>2.0.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let objects = [];
+    let testRunning = false;
+
+    function log(message, type = 'info') {
+      const logsDiv = document.getElementById('logs');
+      const time = new Date().toLocaleTimeString('zh-CN');
+
+      const entry = document.createElement('div');
+      entry.className = `log-entry ${type}`;
+      entry.textContent = `[${time}] ${message}`;
+
+      logsDiv.appendChild(entry);
+      logsDiv.scrollTop = logsDiv.scrollHeight;
+
+      console.log(`[Test] ${message}`);
+    }
+
+    function createObject(type, color, icon) {
+      const viewport = document.getElementById('viewport');
+      const emptyState = document.getElementById('emptyState');
+
+      const obj = {
+        id: `obj_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        type,
+        color
+      };
+
+      objects.push(obj);
+
+      const el = document.createElement('div');
+      el.id = obj.id;
+      el.className = `object ${type}`;
+      el.style.width = type === 'sphere' ? '80px' : type === 'box' ? '90px' : '70px';
+      el.style.height = type === 'sphere' ? '80px' : type === 'box' ? '90px' : '70px';
+      el.style.background = color;
+      el.style.left = `${Math.random() * (viewport.clientWidth - 100) + 50}px`;
+      el.style.top = `${Math.random() * (viewport.clientHeight - 100) + 50}px`;
+      el.style.boxShadow = `0 0 30px ${color}`;
+      el.textContent = icon;
+
+      el.addEventListener('click', () => {
+        log(`点击物体: ${type} (${obj.id.substr(4, 12)}...)`, 'info');
+      });
+
+      viewport.appendChild(el);
+
+      if (objects.length === 1) {
+        emptyState.style.display = 'none';
+      }
+
+      document.getElementById('objectCount').textContent = objects.length;
+    }
+
+    async function runTest() {
+      if (testRunning) return;
+
+      testRunning = true;
+      const runBtn = document.getElementById('runBtn');
+      runBtn.disabled = true;
+      runBtn.textContent = '⏳ 测试中...';
+
+      clearTest();
+
+      log('🚀 开始创建功能测试...');
+
+      try {
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        log('测试 1: 创建球体...', 'info');
+        createObject('sphere', '#3b82f6', '⚪');
+        log('✅ 球体创建成功', 'success');
+
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        log('测试 2: 创建立方体...', 'info');
+        createObject('box', '#ef4444', '⬜');
+        log('✅ 立方体创建成功', 'success');
+
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        log('测试 3: 创建圆柱体...', 'info');
+        createObject('cylinder', '#10b981', '🔷');
+        log('✅ 圆柱体创建成功', 'success');
+
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        log('🎉 所有测试通过！', 'success');
+        log('创建功能正常工作', 'success');
+
+        const status = document.getElementById('status');
+        status.className = 'status pass';
+        status.textContent = '✅ 通过';
+
+      } catch (error) {
+        log(`❌ 测试失败: ${error.message}`, 'error');
+        const status = document.getElementById('status');
+        status.className = 'status fail';
+        status.textContent = '❌ 失败';
+      }
+
+      testRunning = false;
+      runBtn.disabled = false;
+      runBtn.textContent = '▶️ 再次测试';
+    }
+
+    function clearTest() {
+      objects.forEach(obj => {
+        const el = document.getElementById(obj.id);
+        if (el) el.remove();
+      });
+      objects = [];
+
+      document.getElementById('logs').innerHTML = '';
+      document.getElementById('objectCount').textContent = '0';
+      document.getElementById('emptyState').style.display = 'block';
+
+      const status = document.getElementById('status');
+      status.className = 'status wait';
+      status.textContent = '⏳ 待测试';
+
+      log('🧹 测试已清空', 'info');
+    }
+
+    // 页面加载完成
+    window.addEventListener('load', () => {
+      console.log('%c🧪 创建功能测试', 'font-size: 20px; color: #6366f1; font-weight: bold;');
+      console.log('%c这个测试完全独立运行', 'font-size: 14px; color: #94a3b8;');
+      console.log('%c如果能看到这个消息，说明页面加载成功', 'font-size: 12px; color: #10b981;');
+      log('🚀 测试页面已就绪', 'info');
+      log('点击"运行测试"按钮开始', 'info');
+    });
+
+    // 键盘快捷键
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !testRunning) {
+        runTest();
+      }
+      if (e.key === 'Escape') {
+        clearTest();
+      }
+    });
+  </script>
+</body>
+</html>

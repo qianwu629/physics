@@ -1,0 +1,74 @@
+/**
+ * RecordingControlPanel 样式
+ */
+
+.recording-control-panel {
+  padding: 12px 16px;
+  background: rgba(17, 24, 39, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}
+
+.recording-control-panel button {
+  transition: all 0.15s ease;
+}
+
+.recording-control-panel button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.recording-control-panel button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.recording-control-panel button:not(:disabled):active {
+  transform: translateY(0);
+}
+
+/**
+ * PlaybackControlPanel 样式
+ */
+
+.playback-control-panel {
+  padding: 12px 16px;
+  background: rgba(17, 24, 39, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}
+
+.playback-control-panel .w-10 {
+  min-width: 40px;
+}
+
+/**
+ * RecordingTimeline 样式
+ */
+
+.recording-timeline {
+  padding: 12px 16px;
+  background: rgba(17, 24, 39, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}
+
+.recording-timeline .absolute {
+  transition: all 0.1s ease;
+}
+
+/* 动画 */
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

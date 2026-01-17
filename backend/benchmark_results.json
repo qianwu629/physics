@@ -1,0 +1,112 @@
+[
+  {
+    "num_particles": 1,
+    "num_steps": 10000,
+    "dt": 0.001,
+    "efield": [
+      1000,
+      0,
+      0
+    ],
+    "bfield": [
+      0,
+      0,
+      1
+    ],
+    "rust_time": 0.10275730000012118,
+    "rust_ops_per_sec": 97316.68698952004,
+    "python_time": 0.11501320000024862,
+    "python_ops_per_sec": 86946.54178805897,
+    "speedup": 1.119270358408726,
+    "rust_overhead_percent": 10.656081215113524,
+    "description": "Single-EM-Field"
+  },
+  {
+    "num_particles": 1,
+    "num_steps": 10000,
+    "dt": 0.001,
+    "efield": [
+      1000,
+      0,
+      0
+    ],
+    "bfield": [
+      0,
+      0,
+      0
+    ],
+    "rust_time": 0.09261640000022453,
+    "rust_ops_per_sec": 107972.23817785789,
+    "python_time": 0.11146329999974114,
+    "python_ops_per_sec": 89715.62837295525,
+    "speedup": 1.2034941975662077,
+    "rust_overhead_percent": 16.908614763388826,
+    "description": "Single-E-Field-Only"
+  },
+  {
+    "num_particles": 1,
+    "num_steps": 10000,
+    "dt": 0.001,
+    "efield": [
+      0,
+      0,
+      0
+    ],
+    "bfield": [
+      0,
+      0,
+      1
+    ],
+    "rust_time": 0.09463259999984075,
+    "rust_ops_per_sec": 105671.82979244814,
+    "python_time": 0.1145793999999114,
+    "python_ops_per_sec": 87275.72321034787,
+    "speedup": 1.2107814854511472,
+    "rust_overhead_percent": 17.40871395738333,
+    "description": "Single-B-Field-Only"
+  },
+  {
+    "num_particles": 10,
+    "num_steps": 1000,
+    "dt": 0.001,
+    "efield": [
+      1000,
+      0,
+      0
+    ],
+    "bfield": [
+      0,
+      0,
+      1
+    ],
+    "rust_time": 0.08789440000009563,
+    "rust_ops_per_sec": 113772.89110556668,
+    "python_time": 0.10855649999984962,
+    "python_ops_per_sec": 92117.92937331116,
+    "speedup": 1.2350786853284341,
+    "rust_overhead_percent": 19.033498684816305,
+    "description": "10-Particles-EM"
+  },
+  {
+    "num_particles": 100,
+    "num_steps": 100,
+    "dt": 0.001,
+    "efield": [
+      1000,
+      0,
+      0
+    ],
+    "bfield": [
+      0,
+      0,
+      1
+    ],
+    "rust_time": 0.08701130000008561,
+    "rust_ops_per_sec": 114927.60135741175,
+    "python_time": 0.106781299999966,
+    "python_ops_per_sec": 93649.35620753058,
+    "speedup": 1.2272118678822284,
+    "rust_overhead_percent": 18.514477722116773,
+    "description": "100-Particles-EM"
+  }
+]

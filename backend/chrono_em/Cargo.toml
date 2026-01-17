@@ -1,0 +1,15 @@
+[package]
+name = "chrono_em"
+version = "0.1.0"
+edition = "2021"
+authors = ["Physis 3 Team"]
+description = "Electromagnetic field physics calculations for Chrono engine"
+
+[lib]
+name = "chrono_em"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["extension-module"] }
+numpy = "0.22"
+nalgebra = "0.33"

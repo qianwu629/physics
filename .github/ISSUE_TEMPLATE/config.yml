@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🐛 Bug 报告
+    url: https://github.com/your-username/physis3/issues/new?template=bug_report.md
+    about: 报告问题帮助我们改进
+  - name: ✨ 功能请求
+    url: https://github.com/your-username/physis3/issues/new?template=feature_request.md
+    about: 为 Physis 3 建议新功能
+  - name: 📚 文档问题
+    url: https://github.com/your-username/physis3/issues/new?template=documentation.md
+    about: 报告文档问题或请求文档改进

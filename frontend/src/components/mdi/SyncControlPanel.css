@@ -1,0 +1,346 @@
+/**
+ * SyncControlPanel 样式
+ */
+
+.sync-control-panel {
+  background: rgba(17, 24, 39, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* 面板头部 */
+.sync-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sync-panel-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.sync-panel-status {
+  display: flex;
+  align-items: center;
+}
+
+.sync-status {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.sync-status.enabled {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.sync-status.disabled {
+  background: rgba(107, 114, 128, 0.2);
+  color: #9ca3af;
+}
+
+/* 面板内容 */
+.sync-panel-content {
+  padding: 16px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+/* 同步区域 */
+.sync-section {
+  margin-bottom: 20px;
+}
+
+.sync-section:last-child {
+  margin-bottom: 0;
+}
+
+.sync-section-title {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.sync-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sync-section-action {
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sync-section-action:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+}
+
+.sync-section-hint {
+  margin: 8px 0 0 0;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+  line-height: 1.5;
+}
+
+/* 切换开关 */
+.sync-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.sync-toggle:last-child {
+  margin-bottom: 0;
+}
+
+.sync-toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sync-toggle-label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+}
+
+.sync-toggle-description {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.sync-toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.sync-toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.sync-toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.1);
+  transition: 0.3s;
+  border-radius: 24px;
+}
+
+.sync-toggle-slider:before {
+  position: absolute;
+  content: '';
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: rgba(255, 255, 255, 0.8);
+  transition: 0.3s;
+  border-radius: 50%;
+}
+
+.sync-toggle-switch input:checked + .sync-toggle-slider {
+  background-color: #6366f1;
+}
+
+.sync-toggle-switch input:checked + .sync-toggle-slider:before {
+  transform: translateX(20px);
+  background-color: #ffffff;
+}
+
+/* 主窗口选择器 */
+.master-selector {
+  margin-bottom: 12px;
+}
+
+.master-selector-label {
+  display: block;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 6px;
+}
+
+.master-selector-select {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.master-selector-select:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+.master-selector-select:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.master-selector-select option {
+  background: rgba(17, 24, 39, 1);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* 同步状态网格 */
+.sync-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.sync-status-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+}
+
+.sync-status-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.sync-status-value {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+}
+
+.sync-status-value.active {
+  color: #34d399;
+}
+
+.sync-status-value.inactive {
+  color: #9ca3af;
+}
+
+/* 事件日志 */
+.sync-event-log {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.sync-event-empty {
+  padding: 20px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.sync-event-list {
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.sync-event-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 11px;
+}
+
+.sync-event-item:last-child {
+  border-bottom: none;
+}
+
+.sync-event-time {
+  color: rgba(255, 255, 255, 0.4);
+  font-family: 'Courier New', monospace;
+}
+
+.sync-event-type {
+  color: rgba(99, 102, 241, 0.9);
+}
+
+/* 滚动条样式 */
+.sync-panel-content::-webkit-scrollbar,
+.sync-event-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sync-panel-content::-webkit-scrollbar-track,
+.sync-event-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sync-panel-content::-webkit-scrollbar-thumb,
+.sync-event-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.sync-panel-content::-webkit-scrollbar-thumb:hover,
+.sync-event-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .sync-panel-content {
+    padding: 12px;
+  }
+
+  .sync-status-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sync-toggle {
+    padding: 8px 10px;
+  }
+
+  .sync-toggle-label {
+    font-size: 12px;
+  }
+
+  .sync-toggle-description {
+    font-size: 10px;
+  }
+}

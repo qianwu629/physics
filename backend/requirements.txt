@@ -1,0 +1,38 @@
+# Physis 3 - Python 依赖
+
+# Web 框架
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+websockets==13.1
+
+# 数据验证
+pydantic==2.9.2
+pydantic-settings==2.6.0
+
+# 数据库
+# MySQL
+aiomysql==0.2.0
+sqlalchemy==2.0.35
+asyncmy==0.14.0
+# Redis
+redis==5.2.0
+# MinIO 对象存储
+minio==7.2.7
+
+# 任务队列
+celery==5.4.0
+
+# 配置管理
+python-dotenv==1.0.1
+
+# 日志
+loguru==0.7.2
+
+# 测试
+pytest==8.3.3
+pytest-asyncio==0.24.0
+httpx==0.27.2
+
+# 工具
+orjson==3.10.12
+python-multipart==0.0.12

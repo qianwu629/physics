@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自动化测试 - 创建功能验证</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Consolas', monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { color: #6366f1; margin-bottom: 20px; }
+    .test-panel {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .test-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .test-title { font-weight: bold; color: #94a3b8; }
+    .test-status {
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .status-pending { background: #475569; color: #94a3b8; }
+    .status-running { background: #f59e0b; color: white; }
+    .status-pass { background: #10b981; color: white; }
+    .status-fail { background: #ef4444; color: white; }
+    .log {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 4px;
+      padding: 12px;
+      font-size: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .log-entry { margin-bottom: 4px; }
+    .log-info { color: #94a3b8; }
+    .log-success { color: #10b981; }
+    .log-error { color: #ef4444; }
+    button {
+      padding: 12px 24px;
+      background: #6366f1;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    button:hover { background: #4f46e5; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    .summary {
+      background: #1e293b;
+      border: 2px solid #6366f1;
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .summary-item { text-align: center; }
+    .summary-value { font-size: 32px; font-weight: bold; color: #6366f1; }
+    .summary-label { font-size: 12px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🤖 自动化测试 - 创建功能验证</h1>
+
+    <div class="summary">
+      <h2 style="font-size: 16px; color: #94a3b8; margin-bottom: 12px;">测试概览</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-value" id="totalTests">5</div>
+          <div class="summary-label">总测试数</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value" id="passedTests">0</div>
+          <div class="summary-label">通过</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value" id="failedTests">0</div>
+          <div class="summary-label">失败</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin: 20px 0; text-align: center;">
+      <button id="runAllBtn" onclick="runAllTests()">▶️ 运行所有测试</button>
+    </div>
+
+    <div id="testsContainer"></div>
+  </div>
+
+  <script>
+    // 测试框架
+    const tests = [];
+    let results = { passed: 0, failed: 0 };
+
+    function test(name, fn) {
+      tests.push({ name, fn });
+    }
+
+    function log(testId, message, type = 'info') {
+      const logDiv = document.getElementById(`log-${testId}`);
+      const entry = document.createElement('div');
+      entry.className = `log-entry log-${type}`;
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      logDiv.appendChild(entry);
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+
+    function setTestStatus(testId, status, text) {
+      const statusEl = document.getElementById(`status-${testId}`);
+      statusEl.className = `test-status status-${status}`;
+      statusEl.textContent = text;
+    }
+
+    function createTestPanel(testId, name) {
+      const container = document.getElementById('testsContainer');
+      const panel = document.createElement('div');
+      panel.className = 'test-panel';
+      panel.innerHTML = `
+        <div class="test-header">
+          <span class="test-title">${name}</span>
+          <span id="status-${testId}" class="test-status status-pending">待运行</span>
+        </div>
+        <div id="log-${testId}" class="log"></div>
+      `;
+      container.appendChild(panel);
+    }
+
+    function updateSummary() {
+      document.getElementById('passedTests').textContent = results.passed;
+      document.getElementById('failedTests').textContent = results.failed;
+    }
+
+    async function runTest(test, index) {
+      const testId = `test-${index}`;
+      createTestPanel(testId, test.name);
+
+      setTestStatus(testId, 'running', '运行中...');
+      log(testId, `开始测试: ${test.name}`);
+
+      try {
+        await test.fn(testId);
+        setTestStatus(testId, 'pass', '✅ 通过');
+        log(testId, '测试通过', 'success');
+        results.passed++;
+      } catch (error) {
+        setTestStatus(testId, 'fail', '❌ 失败');
+        log(testId, `测试失败: ${error.message}`, 'error');
+        results.failed++;
+      }
+
+      updateSummary();
+    }
+
+    async function runAllTests() {
+      const btn = document.getElementById('runAllBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ 测试运行中...';
+
+      document.getElementById('testsContainer').innerHTML = '';
+      results = { passed: 0, failed: 0 };
+      updateSummary();
+
+      for (let i = 0; i < tests.length; i++) {
+        await runTest(tests[i], i);
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+
+      btn.disabled = false;
+      btn.textContent = '▶️ 重新运行测试';
+
+      const summaryLog = document.createElement('div');
+      summaryLog.style.marginTop = '20px';
+      summaryLog.style.textAlign = 'center';
+      summaryLog.style.padding = '20px';
+      summaryLog.style.background = '#1e293b';
+      summaryLog.style.borderRadius = '8px';
+      summaryLog.innerHTML = `
+        <h2 style="color: #6366f1;">测试完成</h2>
+        <p style="color: #94a3b8;">总计: ${tests.length} | 通过: ${results.passed} | 失败: ${results.failed}</p>
+      `;
+      document.getElementById('testsContainer').appendChild(summaryLog);
+    }
+
+    // 定义测试用例
+    test('React useState 基础功能', async (testId) => {
+      log(testId, '测试 React useState 是否可用...');
+
+      // 检查 React 是否加载
+      if (typeof React === 'undefined') {
+        throw new Error('React 未加载');
+      }
+      log(testId, '✅ React 已加载', 'success');
+
+      // 检查 useState
+      if (typeof React.useState !== 'function') {
+        throw new Error('React.useState 不可用');
+      }
+      log(testId, '✅ React.useState 可用', 'success');
+
+      // 模拟 useState 行为
+      const [value, setValue] = React.useState(0);
+      if (typeof setValue !== 'function') {
+        throw new Error('useState setter 不是函数');
+      }
+      log(testId, '✅ useState 返回正确的 setter 函数', 'success');
+    });
+
+    test('数组操作测试', async (testId) => {
+      log(testId, '测试数组添加操作...');
+
+      let arr = [];
+      log(testId, `初始数组长度: ${arr.length}`);
+
+      const obj1 = { id: 'obj1', type: 'sphere' };
+      arr = [...arr, obj1];
+      log(testId, `添加第1个物体后长度: ${arr.length}`);
+
+      if (arr.length !== 1) {
+        throw new Error(`预期长度 1，实际 ${arr.length}`);
+      }
+      log(testId, '✅ 数组长度正确', 'success');
+
+      const obj2 = { id: 'obj2', type: 'box' };
+      arr = [...arr, obj2];
+      log(testId, `添加第2个物体后长度: ${arr.length}`);
+
+      if (arr.length !== 2) {
+        throw new Error(`预期长度 2，实际 ${arr.length}`);
+      }
+      log(testId, '✅ 数组扩展正确', 'success');
+
+      if (arr[1].id !== 'obj2') {
+        throw new Error('第二个物体 ID 不正确');
+      }
+      log(testId, '✅ 数组内容正确', 'success');
+    });
+
+    test('状态更新测试', async (testId) => {
+      log(testId, '模拟 React 状态更新...');
+
+      let state = { objects: [], count: 0 };
+
+      const setState = (updater) => {
+        if (typeof updater === 'function') {
+          state = updater(state);
+        } else {
+          state = updater;
+        }
+      };
+
+      log(testId, '测试函数式更新...');
+
+      setState(prev => ({
+        ...prev,
+        objects: [...prev.objects, { id: 'obj1' }],
+        count: prev.objects.length + 1
+      }));
+
+      if (state.objects.length !== 1) {
+        throw new Error(`预期 1 个物体，实际 ${state.objects.length}`);
+      }
+      log(testId, '✅ 函数式更新正确', 'success');
+
+      setState(prev => ({
+        ...prev,
+        objects: [...prev.objects, { id: 'obj2' }],
+        count: prev.objects.length + 1
+      }));
+
+      if (state.objects.length !== 2) {
+        throw new Error(`预期 2 个物体，实际 ${state.objects.length}`);
+      }
+      log(testId, '✅ 多次更新正确', 'success');
+    });
+
+    test('useCallback 依赖测试', async (testId) => {
+      log(testId, '测试 useCallback 闭包问题修复...');
+
+      let selectedObjectId = 'obj1';
+
+      // 模拟错误的闭包
+      const deleteObjectWrong = (objectId) => {
+        if (selectedObjectId === objectId) {
+          selectedObjectId = null;
+        }
+      };
+
+      selectedObjectId = 'obj1';
+      deleteObjectWrong('obj1');
+
+      if (selectedObjectId !== null) {
+        throw new Error('错误的闭包实现导致状态未更新');
+      }
+      log(testId, '✅ 直接引用可以工作', 'success');
+
+      // 模拟正确的函数式更新
+      let state = { selectedId: 'obj1' };
+
+      const deleteObjectCorrect = (objectId) => {
+        state = {
+          ...state,
+          selectedId: state.selectedId === objectId ? null : state.selectedId
+        };
+      };
+
+      deleteObjectCorrect('obj1');
+
+      if (state.selectedId !== null) {
+        throw new Error('状态更新失败');
+      }
+      log(testId, '✅ 函数式更新正确', 'success');
+    });
+
+    test('完整创建流程模拟', async (testId) => {
+      log(testId, '模拟完整的物体创建流程...');
+
+      // 模拟 useSceneEditor 的 createObject 函数
+      const generateObjectId = () => `obj_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+      let sceneData = { objects: [] };
+
+      const createObject = (type, position = [0, 0, 0]) => {
+        const objectId = generateObjectId();
+        const newObject = {
+          id: objectId,
+          name: `${type}_${objectId.substring(7, 13)}`,
+          type,
+          transform: { position, rotation: [0, 0, 0], scale: [1, 1, 1] },
+          color: type === 'sphere' ? '#3b82f6' : '#ef4444',
+        };
+
+        sceneData = {
+          ...sceneData,
+          objects: [...sceneData.objects, newObject]
+        };
+
+        return objectId;
+      };
+
+      log(testId, '创建球体...');
+      const sphereId = createObject('sphere', [0, 1, 0]);
+      log(testId, `球体 ID: ${sphereId.substring(0, 20)}...`);
+
+      if (sceneData.objects.length !== 1) {
+        throw new Error(`预期 1 个物体，实际 ${sceneData.objects.length}`);
+      }
+      log(testId, '✅ 球体创建成功', 'success');
+
+      log(testId, '创建立方体...');
+      const boxId = createObject('box', [1, 1, 0]);
+      log(testId, `立方体 ID: ${boxId.substring(0, 20)}...`);
+
+      if (sceneData.objects.length !== 2) {
+        throw new Error(`预期 2 个物体，实际 ${sceneData.objects.length}`);
+      }
+      log(testId, '✅ 立方体创建成功', 'success');
+
+      const sphere = sceneData.objects.find(o => o.id === sphereId);
+      if (!sphere) {
+        throw new Error('找不到创建的球体');
+      }
+      log(testId, '✅ 物体可正确检索', 'success');
+
+      if (sphere.type !== 'sphere') {
+        throw new Error('球体类型不正确');
+      }
+      log(testId, '✅ 物体属性正确', 'success');
+    });
+
+    // 初始化
+    document.getElementById('totalTests').textContent = tests.length;
+    console.log('✅ 自动化测试已加载，共 ' + tests.length + ' 个测试用例');
+  </script>
+</body>
+</html>
